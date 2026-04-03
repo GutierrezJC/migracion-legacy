@@ -1,0 +1,120 @@
+<div class="pagina">
+  <div class="cabecera-pagina">
+    <h1 class="titulo-pagina">Gestión de Clientes</h1>
+    <p class="subtitulo-pagina">Administre la información de sus clientes y su programa de lealtad</p>
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta-encabezado">
+      <div>
+        <h2 class="tarjeta-titulo">Lista de Clientes</h2>
+        <p class="tarjeta-subtitulo">Total de {{ clientes().length }} clientes registrados</p>
+      </div>
+      <div class="barra-herramientas">
+        <div class="campo-busqueda">
+          <span class="material-icons icono-busqueda">search</span>
+          <input
+            [ngModel]="terminoBusqueda()"
+            (ngModelChange)="terminoBusqueda.set($event)"
+            placeholder="Buscar por nombre o cédula..."
+            class="input-busqueda"
+          />
+        </div>
+        <button (click)="abrirDialogo()" class="btn-primario">
+          <span class="material-icons">add</span>
+          Nuevo Cliente
+        </button>
+      </div>
+    </div>
+
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Cédula</th>
+            <th>Nombre Completo</th>
+            <th>Teléfono</th>
+            <th>Salario</th>
+            <th>Puntos</th>
+            <th class="col-acciones">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cliente of clientesFiltrados(); track cliente.id) {
+            <tr>
+              <td class="celda-secundaria">{{ cliente.cedula }}</td>
+              <td class="celda-nombre">{{ cliente.nombre }} {{ cliente.apellidos }}</td>
+              <td class="celda-secundaria">{{ cliente.telefono }}</td>
+              <td class="celda-secundaria">₡{{ cliente.salario.toLocaleString() }}</td>
+              <td>
+                <div class="puntos-lealtad">
+                  <span class="material-icons icono-puntos">star</span>
+                  <span class="valor-puntos">{{ cliente.puntos }}</span>
+                </div>
+              </td>
+              <td class="celda-acciones">
+                <a [routerLink]="['/clientes', cliente.id]" class="btn-accion">
+                  <span class="material-icons">visibility</span>
+                  Ver Perfil
+                </a>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="sin-resultados">No se encontraron clientes</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+@if (dialogoAbierto()) {
+  <div class="overlay" (click)="cerrarDialogo()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2 class="modal-titulo">Registrar Nuevo Cliente</h2>
+      <p class="modal-subtitulo">Complete la información del cliente</p>
+
+      <div class="formulario-grilla">
+        <div class="campo">
+          <label class="etiqueta-campo">Cédula *</label>
+          <input [(ngModel)]="datosFormulario.cedula" placeholder="1-1234-5678" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Nombre *</label>
+          <input [(ngModel)]="datosFormulario.nombre" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Apellidos *</label>
+          <input [(ngModel)]="datosFormulario.apellidos" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Teléfono</label>
+          <input [(ngModel)]="datosFormulario.telefono" placeholder="8888-9999" class="control" />
+        </div>
+        <div class="campo campo--ancho-completo">
+          <label class="etiqueta-campo">Correo Electrónico</label>
+          <input [(ngModel)]="datosFormulario.email" type="email" class="control" />
+        </div>
+        <div class="campo campo--ancho-completo">
+          <label class="etiqueta-campo">Dirección</label>
+          <input [(ngModel)]="datosFormulario.direccion" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Salario Mensual (₡)</label>
+          <input [(ngModel)]="datosFormulario.salario" type="number" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Deudas Externas (₡)</label>
+          <input [(ngModel)]="datosFormulario.deudas_externas" type="number" class="control" />
+        </div>
+      </div>
+
+      <div class="modal-pie">
+        <button (click)="cerrarDialogo()" class="btn-secundario">Cancelar</button>
+        <button (click)="guardarCliente()" class="btn-primario">Guardar Cliente</button>
+      </div>
+    </div>
+  </div>
+}

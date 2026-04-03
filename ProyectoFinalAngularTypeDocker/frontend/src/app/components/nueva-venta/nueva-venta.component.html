@@ -1,0 +1,208 @@
+<div class="pagina">
+  <div class="cabecera-pagina">
+    <h1 class="titulo-pagina">Nueva Venta</h1>
+    <p class="subtitulo-pagina">Registre ventas de contado o a crédito</p>
+  </div>
+
+  <div class="contenido-principal">
+    <!-- Formulario Principal -->
+    <div class="columna-principal">
+      <!-- Tipo de Venta -->
+      <div class="tarjeta">
+        <h2 class="tarjeta-titulo">Tipo de Venta</h2>
+        <div class="selector-tipo">
+          <button
+            (click)="cambiarTipoVenta('contado')"
+            class="tab-tipo"
+            [class.tab-tipo--activo]="tipoVenta === 'contado'"
+          >
+            <span class="material-icons">payments</span>
+            Venta de Contado
+          </button>
+          <button
+            (click)="cambiarTipoVenta('credito')"
+            class="tab-tipo"
+            [class.tab-tipo--activo]="tipoVenta === 'credito'"
+          >
+            <span class="material-icons">credit_card</span>
+            Venta a Crédito
+          </button>
+        </div>
+
+        @if (tipoVenta === 'contado') {
+          <div class="aviso aviso--verde">
+            <span class="material-icons aviso-icono">check_circle</span>
+            <div>
+              <h4 class="aviso-titulo">Venta de Contado</h4>
+              <p class="aviso-texto">El cliente acumula puntos según el monto de compra. Los puntos pueden canjearse por efectivo.</p>
+            </div>
+          </div>
+        } @else {
+          <div class="aviso aviso--azul">
+            <span class="material-icons aviso-icono">info</span>
+            <div>
+              <h4 class="aviso-titulo">Venta a Crédito</h4>
+              <p class="aviso-texto">Se aplica un recargo del 25% sobre el total. El pago se divide en 6 cuotas mensuales. El cliente debe cumplir con requisitos de ingreso mínimo.</p>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Cliente y Vendedor -->
+      <div class="tarjeta">
+        <h2 class="tarjeta-titulo">Información de la Venta</h2>
+        <div class="lista-campos">
+          <div class="campo">
+            <label class="etiqueta-campo">Cliente *</label>
+            <select [(ngModel)]="clienteId" class="control">
+              <option value="">Seleccione un cliente</option>
+              @for (cliente of clientes(); track cliente.id) {
+                <option [value]="cliente.id">{{ cliente.nombre }} {{ cliente.apellidos }} - {{ cliente.cedula }}</option>
+              }
+            </select>
+          </div>
+          <div class="campo">
+            <label class="etiqueta-campo">Vendedor *</label>
+            <select [(ngModel)]="empleadoId" class="control">
+              <option value="">Seleccione un vendedor</option>
+              @for (emp of empleados(); track emp.id) {
+                <option [value]="emp.id">{{ emp.nombre }} {{ emp.apellidos }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Productos -->
+      <div class="tarjeta">
+        <h2 class="tarjeta-titulo">Productos</h2>
+        <p class="tarjeta-subtitulo">Agregue productos a la venta</p>
+
+        <div class="barra-agregar-producto">
+          <div class="barra-agregar-producto-selector">
+            <select [(ngModel)]="productoSeleccionadoId" class="control">
+              <option value="">Seleccione un producto</option>
+              @for (prod of productos(); track prod.id) {
+                <option [value]="prod.id">{{ prod.nombre }} - ₡{{ prod.precio.toLocaleString() }} (Stock: {{ prod.stock }})</option>
+              }
+            </select>
+          </div>
+          <input [(ngModel)]="cantidad" type="number" min="1" class="control control--cantidad" placeholder="Cant." />
+          <button (click)="agregarProducto()" class="btn-primario">
+            <span class="material-icons">add</span>
+            Agregar
+          </button>
+        </div>
+
+        @if (articulosVenta().length > 0) {
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio Unit.</th>
+                <th>Subtotal</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of articulosVenta(); track item.producto_id) {
+                <tr>
+                  <td class="celda-nombre">{{ item.producto_nombre }}</td>
+                  <td class="celda-secundaria">{{ item.cantidad }}</td>
+                  <td class="celda-secundaria">₡{{ item.precio_unitario.toLocaleString() }}</td>
+                  <td class="celda-precio">₡{{ item.subtotal.toLocaleString() }}</td>
+                  <td class="celda-accion">
+                    <button (click)="eliminarProducto(item.producto_id)" class="btn-eliminar">
+                      <span class="material-icons">delete</span>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="sin-datos">No hay productos agregados</p>
+        }
+      </div>
+    </div>
+
+    <!-- Resumen de Venta -->
+    <div class="columna-lateral">
+      <div class="tarjeta resumen-fijo">
+        <h2 class="tarjeta-titulo resumen-titulo">
+          <span class="material-icons">shopping_cart</span>
+          Resumen de Venta
+        </h2>
+
+        @if (calculo()) {
+          <div class="resumen-lineas">
+            <div class="resumen-linea">
+              <span class="resumen-linea-etiqueta">Subtotal:</span>
+              <span class="resumen-linea-valor">₡{{ calculo()!.subtotal.toLocaleString() }}</span>
+            </div>
+
+            @if (tipoVenta === 'credito') {
+              <div class="resumen-linea resumen-linea--recargo">
+                <span>Recargo (25%):</span>
+                <span>₡{{ calculo()!.recargo.toLocaleString() }}</span>
+              </div>
+            }
+
+            <div class="resumen-total">
+              <span>Total:</span>
+              <span class="resumen-total-monto">₡{{ calculo()!.total.toLocaleString() }}</span>
+            </div>
+
+            @if (tipoVenta === 'contado') {
+              <div class="panel-info panel-info--verde">
+                <p>Puntos a generar: <strong>{{ calculo()!.puntos_generados }}</strong></p>
+              </div>
+            }
+
+            @if (tipoVenta === 'credito') {
+              <div class="panel-info panel-info--azul">
+                <p>Cuota Mensual: <strong>₡{{ calculo()!.cuota_mensual?.toLocaleString() }}</strong></p>
+                <p class="panel-info-nota">Plazo: 6 meses</p>
+              </div>
+              @if (clienteSeleccionado()) {
+                <div class="panel-capacidad">
+                  <p class="panel-capacidad-titulo">Capacidad del cliente:</p>
+                  <p>Salario: ₡{{ clienteSeleccionado()!.salario.toLocaleString() }}</p>
+                  <p>Deudas: ₡{{ clienteSeleccionado()!.deudas_externas.toLocaleString() }}</p>
+                </div>
+              }
+            }
+
+            <button
+              (click)="procesarVenta()"
+              class="btn-procesar"
+              [disabled]="!clienteId || !empleadoId || articulosVenta().length === 0"
+            >
+              Procesar Venta
+            </button>
+          </div>
+        } @else {
+          <p class="sin-datos">Agregue productos para ver el resumen</p>
+        }
+      </div>
+
+      @if (tipoVenta === 'credito' && calculo() && cronogramaCuotas().length > 0) {
+        <div class="tarjeta">
+          <h2 class="tarjeta-titulo">Cronograma de Cuotas</h2>
+          <div class="lista-cuotas">
+            @for (cuota of cronogramaCuotas(); track cuota.num) {
+              <div class="item-cuota">
+                <span class="item-cuota-etiqueta">Cuota {{ cuota.num }}</span>
+                <div class="item-cuota-detalle">
+                  <p class="item-cuota-monto">₡{{ cuota.cuota.toLocaleString() }}</p>
+                  <p class="item-cuota-fecha">{{ formatarFechaEtiqueta(cuota.fecha) }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

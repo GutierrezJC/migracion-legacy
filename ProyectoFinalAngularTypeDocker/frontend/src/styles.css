@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@plugin "flowbite/plugin";
+@source "../node_modules/flowbite";
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+:root {
+  --primary: #003366;
+  --primary-foreground: #ffffff;
+  --accent: #10B981;
+  --accent-foreground: #ffffff;
+  --destructive: #ef4444;
+  --muted: #e5e7eb;
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --border: #e2e8f0;
+  --card: #ffffff;
+  --sidebar-background: #003366;
+  --sidebar-foreground: #ffffff;
+  --sidebar-border: #004d99;
+  --sidebar-hover: #004d99;
+  --sidebar-active: #10B981;
+}

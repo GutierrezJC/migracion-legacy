@@ -1,0 +1,54 @@
+# ============================================================
+# SECRETOS Y CREDENCIALES
+# ============================================================
+# Mencionado explícitamente en el README del backend: "NO subir a git"
+ProyectoFinalAngularTypeDocker/backend/.env
+ProyectoFinalAngularTypeDocker/db_password.txt
+
+# ============================================================
+# BASE DE DATOS
+# ============================================================
+ProyectoFinalAngularTypeDocker/db_data/
+
+# ============================================================
+# PYTHON — BACKEND
+# ============================================================
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+
+# Entorno virtual si se crea localmente
+ProyectoFinalAngularTypeDocker/backend/.venv/
+ProyectoFinalAngularTypeDocker/backend/venv/
+ProyectoFinalAngularTypeDocker/backend/env/
+
+# ============================================================
+# NODE / ANGULAR — FRONTEND
+# ============================================================
+ProyectoFinalAngularTypeDocker/frontend/node_modules/
+ProyectoFinalAngularTypeDocker/frontend/dist/
+ProyectoFinalAngularTypeDocker/frontend/.angular/
+
+# ============================================================
+# JAVA — PROYECTOFINAL (legacy Swing/NetBeans)
+# ============================================================
+# Compilados y distribución generados por Ant
+ProyectoFinal/build/
+ProyectoFinal/dist/
+
+# Clases y JARs compilados
+ProyectoFinal/**/*.class
+ProyectoFinal/**/*.jar
+
+# Configuración privada local del IDE NetBeans
+ProyectoFinal/nbproject/private/
+
+# Archivos de datos generados en runtime por la aplicación
+ProyectoFinal/archivo*.txt
+
+# ============================================================
+# SISTEMA OPERATIVO
+# ============================================================
+.DS_Store
+Thumbs.db

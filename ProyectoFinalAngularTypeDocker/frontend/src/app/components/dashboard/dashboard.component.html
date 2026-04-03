@@ -1,0 +1,133 @@
+<div class="pagina">
+  <div class="cabecera-pagina">
+    <h1 class="titulo-pagina">Panel de Control</h1>
+    <p class="subtitulo-pagina">Vista general del sistema de Inversiones del Caribe SA</p>
+  </div>
+
+  @if (estadisticas()) {
+    @if (creditosMorosos().length > 0) {
+      <div class="alerta-mora">
+        <span class="material-icons alerta-mora-icono">warning</span>
+        <div class="alerta-mora-contenido">
+          <h3 class="alerta-mora-titulo">Alertas de Cobro</h3>
+          <p class="alerta-mora-texto">
+            Hay {{ creditosMorosos().length }} crédito(s) con más de 2 meses sin abonos.
+            Se recomienda aplicar intereses moratorios.
+          </p>
+          <a routerLink="/creditos" class="alerta-mora-enlace">Ver Créditos en Mora</a>
+        </div>
+      </div>
+    }
+
+    <div class="grilla-kpis">
+      <div class="kpi">
+        <div class="kpi-encabezado">
+          <span class="kpi-etiqueta">Total Clientes</span>
+          <span class="material-icons kpi-icono">people</span>
+        </div>
+        <div class="kpi-valor">{{ estadisticas()!.total_clientes }}</div>
+        <p class="kpi-nota">Clientes registrados</p>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-encabezado">
+          <span class="kpi-etiqueta">Productos</span>
+          <span class="material-icons kpi-icono">inventory_2</span>
+        </div>
+        <div class="kpi-valor">{{ estadisticas()!.total_productos }}</div>
+        <p class="kpi-nota">En inventario</p>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-encabezado">
+          <span class="kpi-etiqueta">Total Ventas</span>
+          <span class="material-icons kpi-icono">shopping_cart</span>
+        </div>
+        <div class="kpi-valor">{{ estadisticas()!.total_ventas }}</div>
+        <p class="kpi-nota">₡{{ estadisticas()!.monto_total_ventas.toLocaleString() }} en total</p>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-encabezado">
+          <span class="kpi-etiqueta">Por Cobrar</span>
+          <span class="material-icons kpi-icono">credit_card</span>
+        </div>
+        <div class="kpi-valor">₡{{ totalPorCobrarK() }}K</div>
+        <p class="kpi-nota">{{ estadisticas()!.creditos_activos }} créditos activos</p>
+      </div>
+    </div>
+
+    <div class="grilla-paneles">
+      <div class="tarjeta">
+        <h2 class="tarjeta-titulo">Distribución de Ventas</h2>
+        <p class="tarjeta-subtitulo">Ventas por tipo de pago</p>
+        <div class="lista-metricas">
+          <div class="metrica">
+            <div class="metrica-etiqueta">
+              <span class="punto punto--verde"></span>
+              <span>Ventas de Contado</span>
+            </div>
+            <span class="metrica-valor">{{ estadisticas()!.ventas_contado }}</span>
+          </div>
+          <div class="metrica">
+            <div class="metrica-etiqueta">
+              <span class="punto punto--azul"></span>
+              <span>Ventas a Crédito</span>
+            </div>
+            <span class="metrica-valor">{{ estadisticas()!.ventas_credito }}</span>
+          </div>
+          <div class="metrica metrica--total">
+            <span class="metrica-valor">Total</span>
+            <span class="metrica-valor">{{ estadisticas()!.total_ventas }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <h2 class="tarjeta-titulo">Estado de Créditos</h2>
+        <p class="tarjeta-subtitulo">Resumen de cartera</p>
+        <div class="lista-metricas">
+          <div class="metrica">
+            <div class="metrica-etiqueta">
+              <span class="punto punto--verde"></span>
+              <span>Créditos Activos</span>
+            </div>
+            <span class="metrica-valor">{{ estadisticas()!.creditos_activos }}</span>
+          </div>
+          <div class="metrica">
+            <div class="metrica-etiqueta">
+              <span class="punto punto--rojo"></span>
+              <span>Créditos Morosos</span>
+            </div>
+            <span class="metrica-valor">{{ estadisticas()!.creditos_morosos }}</span>
+          </div>
+          <div class="metrica metrica--total">
+            <span class="metrica-valor">Monto Total por Cobrar</span>
+            <span class="metrica-valor metrica-valor--primario">₡{{ estadisticas()!.total_por_cobrar.toLocaleString() }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tarjeta tarjeta--acciones">
+      <h2 class="tarjeta-titulo">Acciones Rápidas</h2>
+      <p class="tarjeta-subtitulo">Acciones comunes del sistema</p>
+      <div class="grilla-acciones">
+        <a routerLink="/nueva-venta" class="accion-primaria">
+          <span class="material-icons">shopping_cart</span>
+          Nueva Venta
+        </a>
+        <a routerLink="/clientes" class="accion-secundaria">
+          <span class="material-icons">people</span>
+          Gestionar Clientes
+        </a>
+        <a routerLink="/creditos" class="accion-secundaria">
+          <span class="material-icons">credit_card</span>
+          Ver Créditos
+        </a>
+      </div>
+    </div>
+  } @else {
+    <div class="cargando">Cargando...</div>
+  }
+</div>

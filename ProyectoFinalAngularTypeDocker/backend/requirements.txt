@@ -1,0 +1,18 @@
+# --- Framework y Servidor Web ---
+fastapi==0.115.0          # El núcleo del sistema (rutas, endpoints)
+uvicorn[standard]==0.30.6 # El motor que levanta el servidor web
+
+# --- Base de Datos ---
+sqlalchemy==2.0.35        # El ORM (mapea tablas de MySQL a clases de Python)
+pymysql==1.1.1            # El driver/conector para hablar con MySQL
+
+# --- Seguridad y Autenticación ---
+cryptography==43.0.1      # Base para algoritmos de cifrado
+python-jose[cryptography]==3.3.0 # Para crear y validar Tokens JWT (logueo)
+passlib[bcrypt]==1.7.4    # Biblioteca para manejar hashes de contraseñas
+bcrypt==4.0.1             # El algoritmo que hace ilegibles las claves
+
+# --- Utilidades y Validación ---
+python-dotenv==1.0.1      # Para leer variables del archivo .env (claves, puertos)
+pydantic==2.9.2           # El policía que valida que los datos sean correctos
+pydantic-settings==2.5.2

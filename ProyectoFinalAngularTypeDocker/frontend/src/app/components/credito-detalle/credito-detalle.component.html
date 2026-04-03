@@ -1,0 +1,240 @@
+<div class="pagina">
+  @if (credito() && cliente() && venta()) {
+    <div class="cabecera-pagina">
+      <a routerLink="/creditos" class="enlace-volver">
+        <span class="material-icons">arrow_back</span>
+        Volver a Créditos
+      </a>
+      <div class="cabecera-contenido">
+        <div>
+          <h1 class="titulo-pagina">Detalle de Crédito</h1>
+          <p class="subtitulo-pagina">Cliente: {{ cliente()!.nombre }} {{ cliente()!.apellidos }}</p>
+        </div>
+        <span class="etiqueta-estado"
+          [class.etiqueta-estado--moroso]="credito()!.estado === 'moroso'"
+          [class.etiqueta-estado--cancelado]="credito()!.estado === 'cancelado'"
+          [class.etiqueta-estado--activo]="credito()!.estado === 'activo'">
+          {{ credito()!.estado }}
+        </span>
+      </div>
+    </div>
+
+    <div class="contenido-principal">
+      <!-- Columna Principal -->
+      <div class="columna-principal">
+        <!-- Info del Crédito -->
+        <div class="tarjeta">
+          <h2 class="tarjeta-titulo">Información del Crédito</h2>
+          <div class="grilla-datos">
+            <div class="dato">
+              <p class="dato-etiqueta">Monto Original</p>
+              <p class="dato-valor dato-valor--grande">₡{{ credito()!.monto_original.toLocaleString() }}</p>
+            </div>
+            <div class="dato">
+              <p class="dato-etiqueta">Monto Total (con recargo)</p>
+              <p class="dato-valor dato-valor--grande dato-valor--primario">₡{{ credito()!.monto_total.toLocaleString() }}</p>
+            </div>
+            <div class="dato">
+              <p class="dato-etiqueta">Cuota Mensual</p>
+              <p class="dato-valor dato-valor--mediano">₡{{ credito()!.cuota_mensual.toLocaleString() }}</p>
+            </div>
+            <div class="dato">
+              <p class="dato-etiqueta">Plazo</p>
+              <p class="dato-valor dato-valor--mediano">{{ credito()!.meses_plazo }} meses</p>
+            </div>
+            <div class="dato">
+              <p class="dato-etiqueta">Fecha de Inicio</p>
+              <p class="dato-valor">{{ formatDate(credito()!.fecha_inicio) }}</p>
+            </div>
+            <div class="dato">
+              <p class="dato-etiqueta">Último Abono</p>
+              <p class="dato-valor">{{ formatDate(credito()!.fecha_ultimo_abono) }}</p>
+            </div>
+          </div>
+
+          <div class="progreso-pago">
+            <div class="progreso-encabezado">
+              <span class="progreso-etiqueta">Progreso de Pago</span>
+              <span class="progreso-porcentaje">{{ porcentajePagado().toFixed(1) }}%</span>
+            </div>
+            <div class="progreso-barra">
+              <div class="progreso-relleno" [style.width.%]="porcentajePagado()"></div>
+            </div>
+            <div class="progreso-montos">
+              <span class="progreso-pagado">Pagado: ₡{{ totalAbonado().toLocaleString() }}</span>
+              <span class="progreso-pendiente">Pendiente: ₡{{ credito()!.saldo_pendiente.toLocaleString() }}</span>
+            </div>
+          </div>
+        </div>
+
+        @if (interesesCalculados() > 0) {
+          <div class="alerta-intereses">
+            <div class="alerta-intereses-titulo">
+              <span class="material-icons">warning</span>
+              <h3>Intereses Moratorios Pendientes</h3>
+            </div>
+            <p class="alerta-intereses-texto">Este crédito tiene más de 2 meses sin recibir abonos. Se han generado intereses moratorios del 10% mensual.</p>
+            <div class="alerta-intereses-monto">
+              <p class="alerta-intereses-monto-etiqueta">Intereses Calculados</p>
+              <p class="alerta-intereses-monto-valor">₡{{ interesesCalculados().toLocaleString() }}</p>
+            </div>
+            <p class="alerta-intereses-nota">Los intereses ya aplicados: ₡{{ credito()!.intereses_moratorios.toLocaleString() }}</p>
+          </div>
+        }
+
+        <!-- Productos de la Venta -->
+        <div class="tarjeta">
+          <h2 class="tarjeta-titulo icono-titulo">
+            <span class="material-icons">receipt</span>
+            Productos de la Venta
+          </h2>
+          <p class="tarjeta-subtitulo">Venta realizada el {{ formatDate(venta()!.fecha, { day: 'numeric', month: 'short', year: 'numeric' }) }}</p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio Unit.</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of venta()!.items; track item.producto_id) {
+                <tr>
+                  <td class="celda-nombre">{{ item.producto_nombre }}</td>
+                  <td class="celda-secundaria">{{ item.cantidad }}</td>
+                  <td class="celda-secundaria">₡{{ item.precio_unitario.toLocaleString() }}</td>
+                  <td class="celda-precio">₡{{ item.subtotal.toLocaleString() }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Historial de Abonos -->
+        <div class="tarjeta">
+          <h2 class="tarjeta-titulo">Historial de Abonos</h2>
+          <p class="tarjeta-subtitulo">{{ abonos().length }} abono(s) registrado(s)</p>
+          @if (abonos().length === 0) {
+            <p class="sin-datos">No se han registrado abonos</p>
+          } @else {
+            <table class="tabla">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Monto</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (abono of abonos(); track abono.id) {
+                  <tr>
+                    <td class="celda-secundaria">{{ formatDate(abono.fecha, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }}</td>
+                    <td class="celda-abono">₡{{ abono.monto.toLocaleString() }}</td>
+                    <td>
+                      <span class="estado-procesado">
+                        <span class="material-icons">check_circle</span>
+                        Procesado
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="columna-lateral">
+        @if (credito()!.estado === 'activo') {
+          <div class="tarjeta">
+            <h2 class="tarjeta-titulo icono-titulo">
+              <span class="material-icons">attach_money</span>
+              Registrar Abono
+            </h2>
+            <div class="panel-abono">
+              <div>
+                <p class="panel-abono-etiqueta">Saldo Pendiente</p>
+                <p class="panel-abono-saldo">₡{{ credito()!.saldo_pendiente.toLocaleString() }}</p>
+              </div>
+              <button (click)="dialogoAbierto.set(true)" class="btn-primario btn-bloque">
+                <span class="material-icons">attach_money</span>
+                Registrar Abono
+              </button>
+              <div class="panel-abono-accesos">
+                <button (click)="fijarCuotaMensual()" (click)="dialogoAbierto.set(true)" class="btn-secundario btn-bloque">
+                  Cuota Mensual: ₡{{ credito()!.cuota_mensual.toLocaleString() }}
+                </button>
+                <button (click)="fijarSaldoTotal()" (click)="dialogoAbierto.set(true)" class="btn-secundario btn-bloque">
+                  Cancelar Total: ₡{{ credito()!.saldo_pendiente.toLocaleString() }}
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+
+        <div class="tarjeta">
+          <h2 class="tarjeta-titulo">Información del Cliente</h2>
+          <div class="lista-datos">
+            <div class="dato">
+              <p class="dato-etiqueta">Nombre</p>
+              <p class="dato-valor">{{ cliente()!.nombre }} {{ cliente()!.apellidos }}</p>
+            </div>
+            <div class="dato">
+              <p class="dato-etiqueta">Cédula</p>
+              <p class="dato-valor">{{ cliente()!.cedula }}</p>
+            </div>
+            <div class="dato">
+              <p class="dato-etiqueta">Teléfono</p>
+              <p class="dato-valor">{{ cliente()!.telefono }}</p>
+            </div>
+            <a [routerLink]="['/clientes', cliente()!.id]" class="btn-secundario btn-bloque btn-centrado">
+              Ver Perfil Completo
+            </a>
+          </div>
+        </div>
+
+        <div class="tarjeta">
+          <h2 class="tarjeta-titulo icono-titulo">
+            <span class="material-icons">calendar_today</span>
+            Cronograma de Cuotas
+          </h2>
+          <div class="lista-cuotas">
+            @for (item of cronogramaCuotas(); track item.num) {
+              <div class="item-cuota" [class.item-cuota--pasada]="item.isPast">
+                <span class="item-cuota-etiqueta">Cuota {{ item.num }}</span>
+                <div class="item-cuota-detalle">
+                  <p class="item-cuota-monto">₡{{ credito()!.cuota_mensual.toLocaleString() }}</p>
+                  <p class="item-cuota-fecha">{{ formatDateShort(item.fecha) }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="cargando">Cargando...</div>
+  }
+</div>
+
+@if (dialogoAbierto()) {
+  <div class="overlay" (click)="dialogoAbierto.set(false)">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2 class="modal-titulo">Registrar Abono</h2>
+      <p class="modal-subtitulo">Ingrese el monto del abono que el cliente realizará</p>
+      <div class="campo">
+        <label class="etiqueta-campo">Monto del Abono (₡)</label>
+        <input [(ngModel)]="montoAbono" type="number" placeholder="0" class="control" />
+        @if (credito()) {
+          <p class="campo-nota">Máximo: ₡{{ credito()!.saldo_pendiente.toLocaleString() }}</p>
+        }
+      </div>
+      <div class="modal-pie">
+        <button (click)="dialogoAbierto.set(false)" class="btn-secundario">Cancelar</button>
+        <button (click)="registrarAbono()" class="btn-primario">Confirmar Abono</button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,99 @@
+<div class="pagina">
+  <div class="cabecera-pagina">
+    <h1 class="titulo-pagina">Gestión de Empleados</h1>
+    <p class="subtitulo-pagina">Administre el personal de Inversiones del Caribe SA</p>
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta-encabezado">
+      <div>
+        <h2 class="tarjeta-titulo">Lista de Empleados</h2>
+        <p class="tarjeta-subtitulo">{{ empleados().length }} empleado(s) registrado(s)</p>
+      </div>
+      <button (click)="abrirDialogo()" class="btn-primario">
+        <span class="material-icons">add</span>
+        Nuevo Empleado
+      </button>
+    </div>
+
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Cédula</th>
+            <th>Nombre</th>
+            <th>Puesto</th>
+            <th>Teléfono</th>
+            <th>Salario</th>
+            <th>Fecha Ingreso</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (emp of empleados(); track emp.id) {
+            <tr>
+              <td class="celda-secundaria">{{ emp.cedula }}</td>
+              <td class="celda-nombre">{{ emp.nombre }} {{ emp.apellidos }}</td>
+              <td class="celda-secundaria">{{ emp.puesto }}</td>
+              <td class="celda-secundaria">{{ emp.telefono }}</td>
+              <td class="celda-secundaria">₡{{ emp.salario.toLocaleString() }}</td>
+              <td class="celda-secundaria">{{ formatDate(emp.fecha_ingreso) }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="sin-resultados">No hay empleados registrados</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+@if (dialogoAbierto()) {
+  <div class="overlay" (click)="cerrarDialogo()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2 class="modal-titulo">Registrar Nuevo Empleado</h2>
+      <p class="modal-subtitulo">Complete la información del empleado</p>
+
+      <div class="formulario-grilla">
+        <div class="campo">
+          <label class="etiqueta-campo">Cédula *</label>
+          <input [(ngModel)]="datosFormulario.cedula" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Nombre *</label>
+          <input [(ngModel)]="datosFormulario.nombre" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Apellidos *</label>
+          <input [(ngModel)]="datosFormulario.apellidos" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Puesto *</label>
+          <input [(ngModel)]="datosFormulario.puesto" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Teléfono</label>
+          <input [(ngModel)]="datosFormulario.telefono" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Email</label>
+          <input [(ngModel)]="datosFormulario.email" type="email" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Salario (₡)</label>
+          <input [(ngModel)]="datosFormulario.salario" type="number" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Fecha de Ingreso</label>
+          <input [(ngModel)]="datosFormulario.fecha_ingreso" type="date" class="control" />
+        </div>
+      </div>
+
+      <div class="modal-pie">
+        <button (click)="cerrarDialogo()" class="btn-secundario">Cancelar</button>
+        <button (click)="guardarEmpleado()" class="btn-primario">Guardar</button>
+      </div>
+    </div>
+  </div>
+}

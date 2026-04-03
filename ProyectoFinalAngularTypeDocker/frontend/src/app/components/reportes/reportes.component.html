@@ -1,0 +1,254 @@
+<div class="pagina">
+  <div class="cabecera-pagina">
+    <h1 class="titulo-pagina">Reportes y Consultas</h1>
+    <p class="subtitulo-pagina">Genere reportes y consulte información del sistema</p>
+  </div>
+
+  <div class="contenido-principal">
+    <!-- Panel de Parámetros -->
+    <div class="columna-parametros">
+      <div class="tarjeta">
+        <h2 class="tarjeta-titulo">Parámetros de Consulta</h2>
+        <div class="lista-campos">
+          <div class="campo">
+            <label class="etiqueta-campo">Cliente</label>
+            <select [(ngModel)]="clienteSeleccionadoId" class="control">
+              <option value="">Seleccione un cliente</option>
+              @for (c of clientes(); track c.id) {
+                <option [value]="c.id">{{ c.nombre }} {{ c.apellidos }}</option>
+              }
+            </select>
+          </div>
+          <div class="campo">
+            <label class="etiqueta-campo">Fecha de Consulta</label>
+            <input [(ngModel)]="fechaConsulta" type="date" class="control" />
+          </div>
+
+          <div class="lista-acciones">
+            <button (click)="consultarSaldo()" [disabled]="!clienteSeleccionadoId" class="btn-accion-consulta">
+              <span class="material-icons">search</span>
+              Consultar Saldo
+            </button>
+            <button (click)="consultarPuntos()" [disabled]="!clienteSeleccionadoId" class="btn-accion-consulta">
+              <span class="material-icons">search</span>
+              Consultar Puntos
+            </button>
+            <button (click)="calcularIntereses()" [disabled]="!clienteSeleccionadoId" class="btn-accion-consulta">
+              <span class="material-icons">search</span>
+              Calcular Intereses
+            </button>
+            <button (click)="generarFactura()" [disabled]="!clienteSeleccionadoId" class="btn-generar">
+              <span class="material-icons">description</span>
+              Generar Factura
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resultados -->
+    <div class="columna-resultados">
+      @if (!resultado()) {
+        <div class="sin-resultados">
+          <span class="material-icons icono-vacio">description</span>
+          <p class="sin-resultados-texto">Seleccione un cliente y tipo de consulta para ver los resultados</p>
+        </div>
+      } @else if (resultado().tipo === 'saldo') {
+        <div class="tarjeta">
+          <div class="resultado-encabezado">
+            <div>
+              <h2 class="resultado-titulo">Consulta de Saldo</h2>
+              <p class="resultado-subtitulo">Cliente: {{ resultado().cliente?.nombre }} {{ resultado().cliente?.apellidos }}</p>
+            </div>
+            <button class="btn-imprimir">
+              <span class="material-icons">print</span> Imprimir
+            </button>
+          </div>
+          <div class="resultado-cuerpo">
+            <div class="dato-resaltado">
+              <p class="dato-resaltado-etiqueta">Fecha de Consulta</p>
+              <p class="dato-resaltado-valor">{{ formatDate(resultado().fecha) }}</p>
+            </div>
+            @if (resultado().creditoActivo) {
+              <div class="panel-credito">
+                <h3 class="panel-credito-titulo">Crédito Activo</h3>
+                <div class="grilla-credito">
+                  <div class="dato">
+                    <p class="dato-etiqueta">Monto Total</p>
+                    <p class="dato-valor dato-valor--grande">₡{{ resultado().creditoActivo.montoTotal.toLocaleString() }}</p>
+                  </div>
+                  <div class="dato">
+                    <p class="dato-etiqueta">Saldo Pendiente</p>
+                    <p class="dato-valor dato-valor--grande dato-valor--alerta">₡{{ resultado().creditoActivo.saldoPendiente.toLocaleString() }}</p>
+                  </div>
+                  <div class="dato">
+                    <p class="dato-etiqueta">Cuota Mensual</p>
+                    <p class="dato-valor">₡{{ resultado().creditoActivo.cuotaMensual.toLocaleString() }}</p>
+                  </div>
+                  <div class="dato">
+                    <p class="dato-etiqueta">Estado</p>
+                    <span class="etiqueta etiqueta--azul">{{ resultado().creditoActivo.estado }}</span>
+                  </div>
+                </div>
+              </div>
+            } @else {
+              <p class="sin-datos">El cliente no tiene créditos activos</p>
+            }
+          </div>
+        </div>
+      } @else if (resultado().tipo === 'puntos') {
+        <div class="tarjeta">
+          <div class="resultado-encabezado">
+            <div>
+              <h2 class="resultado-titulo">Consulta de Puntos de Lealtad</h2>
+              <p class="resultado-subtitulo">Cliente: {{ resultado().cliente?.nombre }} {{ resultado().cliente?.apellidos }}</p>
+            </div>
+            <button class="btn-imprimir">
+              <span class="material-icons">print</span> Imprimir
+            </button>
+          </div>
+          <div class="resultado-cuerpo">
+            <div class="widget-puntos">
+              <p class="widget-puntos-etiqueta">Puntos Acumulados</p>
+              <p class="widget-puntos-numero">{{ resultado().cliente?.puntos?.toLocaleString() }}</p>
+              <p class="widget-puntos-equivalencia">Equivalente a ₡{{ (resultado().cliente?.puntos * 5).toLocaleString() }}</p>
+            </div>
+            @if (resultado().canjes.length > 0) {
+              <h3 class="seccion-titulo">Historial de Canjes</h3>
+              <table class="tabla">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Puntos Canjeados</th>
+                    <th>Monto Recibido</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (canje of resultado().canjes; track canje.id) {
+                    <tr>
+                      <td class="celda-secundaria">{{ formatDate(canje.fecha, { day: 'numeric', month: 'short', year: 'numeric' }) }}</td>
+                      <td class="celda-secundaria">{{ canje.puntosCanjeados.toLocaleString() }}</td>
+                      <td class="celda-precio">₡{{ canje.montoRecibido.toLocaleString() }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </div>
+        </div>
+      } @else if (resultado().tipo === 'intereses') {
+        <div class="tarjeta">
+          <div class="resultado-encabezado">
+            <div>
+              <h2 class="resultado-titulo">Cálculo de Intereses Moratorios</h2>
+              <p class="resultado-subtitulo">Fecha: {{ formatDate(resultado().fecha, { day: 'numeric', month: 'short', year: 'numeric' }) }}</p>
+            </div>
+            <button class="btn-imprimir">
+              <span class="material-icons">print</span> Imprimir
+            </button>
+          </div>
+          <div class="resultado-cuerpo">
+            @if (resultado().creditoActivo) {
+              <div class="grilla-intereses">
+                <div class="panel-info-neutro">
+                  <p class="dato-etiqueta">Saldo Pendiente</p>
+                  <p class="dato-valor dato-valor--grande">₡{{ resultado().creditoActivo.saldoPendiente.toLocaleString() }}</p>
+                </div>
+                <div class="panel-info-alerta">
+                  <p class="panel-info-alerta-etiqueta">Intereses Calculados</p>
+                  <p class="panel-info-alerta-valor">₡{{ resultado().interesesCalculados.toLocaleString() }}</p>
+                </div>
+              </div>
+              <div class="panel-info-azul">
+                <p class="panel-info-azul-etiqueta">Último Abono</p>
+                <p class="dato-valor">{{ formatDate(resultado().creditoActivo.fechaUltimoAbono) }}</p>
+              </div>
+              @if (resultado().interesesCalculados > 0) {
+                <div class="aviso-mora">
+                  Este crédito ha generado intereses moratorios del 10% mensual por tener más de 2 meses sin abonos.
+                </div>
+              }
+            } @else {
+              <p class="sin-datos">No hay crédito activo para calcular intereses</p>
+            }
+          </div>
+        </div>
+      } @else if (resultado().tipo === 'factura') {
+        <div class="tarjeta">
+          <div class="resultado-encabezado">
+            <div>
+              <h2 class="resultado-titulo">Factura Electrónica</h2>
+              <p class="resultado-subtitulo">Vista previa de factura</p>
+            </div>
+            <button class="btn-imprimir btn-imprimir--verde">
+              <span class="material-icons">print</span> Imprimir Factura
+            </button>
+          </div>
+          <div class="resultado-cuerpo">
+            @if (resultado().venta) {
+              <div class="factura">
+                <div class="factura-encabezado">
+                  <h2 class="factura-empresa">Inversiones del Caribe SA</h2>
+                  <p class="factura-info">Limón, Costa Rica</p>
+                  <p class="factura-info">Tel: 2758-0000</p>
+                </div>
+                <div class="grilla-credito">
+                  <div class="dato">
+                    <p class="dato-etiqueta">Factura No.</p>
+                    <p class="dato-valor">{{ resultado().venta.id }}</p>
+                  </div>
+                  <div class="dato">
+                    <p class="dato-etiqueta">Fecha</p>
+                    <p class="dato-valor">{{ formatDate(resultado().venta.fecha, { day: 'numeric', month: 'short', year: 'numeric' }) }}</p>
+                  </div>
+                  <div class="dato dato--ancho-completo">
+                    <p class="dato-etiqueta">Tipo de Venta</p>
+                    <span class="etiqueta etiqueta--gris">{{ resultado().venta.tipo }}</span>
+                  </div>
+                </div>
+                <table class="tabla">
+                  <thead>
+                    <tr>
+                      <th>Descripción</th>
+                      <th>Cant.</th>
+                      <th>Precio Unit.</th>
+                      <th>Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (item of resultado().venta.items; track item.productoId) {
+                      <tr>
+                        <td>{{ item.productoNombre }}</td>
+                        <td class="celda-secundaria">{{ item.cantidad }}</td>
+                        <td class="celda-secundaria">₡{{ item.precioUnitario.toLocaleString() }}</td>
+                        <td class="celda-precio">₡{{ item.subtotal.toLocaleString() }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+                <div class="factura-totales">
+                  <div class="factura-linea">
+                    <span>Subtotal:</span>
+                    <span>₡{{ resultado().venta.subtotal.toLocaleString() }}</span>
+                  </div>
+                  @if (resultado().venta.tipo === 'credito') {
+                    <div class="factura-linea factura-linea--recargo">
+                      <span>Recargo (25%):</span>
+                      <span>₡{{ (resultado().venta.total - resultado().venta.subtotal).toLocaleString() }}</span>
+                    </div>
+                  }
+                  <div class="factura-linea factura-linea--total">
+                    <span>Total:</span>
+                    <span>₡{{ resultado().venta.total.toLocaleString() }}</span>
+                  </div>
+                </div>
+              </div>
+            } @else {
+              <p class="sin-datos">No hay ventas registradas para este cliente</p>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

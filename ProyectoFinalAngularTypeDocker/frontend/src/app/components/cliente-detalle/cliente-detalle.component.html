@@ -1,0 +1,216 @@
+<div class="pagina">
+  @if (cliente() && resumen()) {
+    <div class="cabecera-pagina">
+      <a routerLink="/clientes" class="enlace-volver">
+        <span class="material-icons">arrow_back</span>
+        Volver a Clientes
+      </a>
+      <h1 class="titulo-pagina">{{ cliente()!.nombre }} {{ cliente()!.apellidos }}</h1>
+      <p class="subtitulo-pagina">Cédula: {{ cliente()!.cedula }}</p>
+    </div>
+
+    <div class="contenido-principal">
+      <!-- Columna Principal -->
+      <div class="columna-principal">
+        <!-- Datos Personales -->
+        <div class="tarjeta">
+          <h2 class="tarjeta-titulo">Datos Personales</h2>
+          <div class="grilla-datos">
+            <div class="dato">
+              <p class="dato-etiqueta">Teléfono</p>
+              <p class="dato-valor">{{ cliente()!.telefono || 'No registrado' }}</p>
+            </div>
+            <div class="dato">
+              <p class="dato-etiqueta">Email</p>
+              <p class="dato-valor">{{ cliente()!.email || 'No registrado' }}</p>
+            </div>
+            <div class="dato dato--ancho-completo">
+              <p class="dato-etiqueta">Dirección</p>
+              <p class="dato-valor">{{ cliente()!.direccion || 'No registrada' }}</p>
+            </div>
+            <div class="dato">
+              <p class="dato-etiqueta">Salario Mensual</p>
+              <p class="dato-valor">₡{{ cliente()!.salario.toLocaleString() }}</p>
+            </div>
+            <div class="dato">
+              <p class="dato-etiqueta">Deudas Externas</p>
+              <p class="dato-valor">₡{{ cliente()!.deudas_externas.toLocaleString() }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estado de Cuenta -->
+        <div class="tarjeta">
+          <h2 class="tarjeta-titulo">Estado de Cuenta</h2>
+          <p class="tarjeta-subtitulo">Resumen financiero del cliente</p>
+          <div class="grilla-estadisticas">
+            <div class="estadistica">
+              <div class="estadistica-encabezado">
+                <span class="material-icons icono-primario">shopping_bag</span>
+                <span class="estadistica-etiqueta">Total Compras</span>
+              </div>
+              <p class="estadistica-valor">₡{{ resumen()!.total_compras.toLocaleString() }}</p>
+            </div>
+            <div class="estadistica">
+              <div class="estadistica-encabezado">
+                <span class="material-icons icono-acento">payments</span>
+                <span class="estadistica-etiqueta">Total Canjes</span>
+              </div>
+              <p class="estadistica-valor">₡{{ resumen()!.total_canjes.toLocaleString() }}</p>
+            </div>
+            <div class="estadistica">
+              <div class="estadistica-encabezado">
+                <span class="material-icons icono-primario">credit_card</span>
+                <span class="estadistica-etiqueta">Crédito Activo</span>
+              </div>
+              @if (resumen()!.credito_activo) {
+                <p class="estadistica-valor estadistica-valor--alerta">₡{{ resumen()!.creditoActivo!.saldo_pendiente.toLocaleString() }}</p>
+              } @else {
+                <p class="estadistica-valor estadistica-valor--ok">Ninguno</p>
+              }
+            </div>
+          </div>
+
+          @if (resumen()!.credito_activo) {
+            <div class="panel-credito">
+              <h4 class="panel-credito-titulo">Detalles del Crédito Activo</h4>
+              <div class="grilla-datos grilla-datos--2col">
+                <div class="dato">
+                  <p class="dato-etiqueta">Monto Total</p>
+                  <p class="dato-valor">₡{{ resumen()!.credito_activo!.monto_total.toLocaleString() }}</p>
+                </div>
+                <div class="dato">
+                  <p class="dato-etiqueta">Cuota Mensual</p>
+                  <p class="dato-valor">₡{{ resumen()!.credito_activo!.cuota_mensual.toLocaleString() }}</p>
+                </div>
+                <div class="dato">
+                  <p class="dato-etiqueta">Estado</p>
+                  <span class="etiqueta"
+                    [class.etiqueta--rojo]="resumen()!.credito_activo!.estado === 'moroso'"
+                    [class.etiqueta--azul]="resumen()!.credito_activo!.estado !== 'moroso'">
+                    {{ resumen()!.credito_activo!.estado }}
+                  </span>
+                </div>
+                <div class="dato">
+                  <p class="dato-etiqueta">Plazo</p>
+                  <p class="dato-valor">{{ resumen()!.credito_activo!.meses_plazo }} meses</p>
+                </div>
+              </div>
+              <a [routerLink]="['/creditos', resumen()!.credito_activo!.id]" class="btn-secundario">
+                Ver Detalle del Crédito
+              </a>
+            </div>
+          }
+        </div>
+
+        <!-- Historial de Compras -->
+        <div class="tarjeta">
+          <h2 class="tarjeta-titulo">Historial de Compras</h2>
+          <p class="tarjeta-subtitulo">Últimas transacciones del cliente</p>
+          @if (resumen()!.historial_ventas.length === 0) {
+            <p class="sin-datos">No hay compras registradas</p>
+          } @else {
+            <table class="tabla">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Tipo</th>
+                  <th>Total</th>
+                  <th>Puntos</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (venta of resumen()!.historial_ventas.slice(0, 10); track venta.id) {
+                  <tr>
+                    <td class="celda-secundaria">{{ formatDate(venta.fecha) }}</td>
+                    <td>
+                      <span class="etiqueta"
+                        [class.etiqueta--gris]="venta.tipo === 'contado'"
+                        [class.etiqueta--azul]="venta.tipo !== 'contado'">
+                        {{ venta.tipo }}
+                      </span>
+                    </td>
+                    <td class="celda-secundaria">₡{{ venta.total.toLocaleString() }}</td>
+                    <td>
+                      @if (venta.puntos_generados > 0) {
+                        <span class="puntos-ganados">+{{ venta.puntos_generados }}</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </div>
+
+      <!-- Columna Derecha -->
+      <div class="columna-lateral">
+        <!-- Widget de Puntos -->
+        <div class="widget-puntos">
+          <div class="widget-puntos-encabezado">
+            <span class="material-icons">star</span>
+            <h2>Puntos de Lealtad</h2>
+          </div>
+          <div class="widget-puntos-total">
+            <div class="widget-puntos-numero">{{ cliente()!.puntos.toLocaleString() }}</div>
+            <p class="widget-puntos-leyenda">puntos acumulados</p>
+          </div>
+          <div class="widget-puntos-valor">
+            <p class="widget-puntos-valor-etiqueta">Valor estimado</p>
+            <p class="widget-puntos-valor-monto">₡{{ montoEstimado().toLocaleString() }}</p>
+            <p class="widget-puntos-valor-nota">1 punto = ₡5 colones</p>
+          </div>
+          @if (puntosCanjeables()) {
+            <button (click)="confirmDialogOpen.set(true)" class="btn-canje">
+              <span class="material-icons">payments</span>
+              Canjear por Efectivo
+            </button>
+          } @else {
+            <div class="widget-puntos-insuficientes">
+              <p>Se requieren mínimo 3,000 puntos para canjear</p>
+              <p class="widget-puntos-faltante">Faltan {{ (3000 - cliente()!.puntos).toLocaleString() }} puntos</p>
+            </div>
+          }
+        </div>
+
+        <!-- Historial de Canjes -->
+        @if (resumen()!.historial_canjes.length > 0) {
+          <div class="tarjeta">
+            <h2 class="tarjeta-titulo">Historial de Canjes</h2>
+            <div class="lista-canjes">
+              @for (canje of resumen()!.historial_canjes; track canje.id) {
+                <div class="item-canje">
+                  <span class="material-icons icono-acento">check_circle</span>
+                  <div class="item-canje-detalle">
+                    <p class="item-canje-monto">₡{{ canje.monto_recibido.toLocaleString() }}</p>
+                    <p class="item-canje-puntos">{{ canje.puntos_canjeados.toLocaleString() }} puntos</p>
+                    <p class="item-canje-fecha">{{ formatDate(canje.fecha) }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="cargando">Cargando...</div>
+  }
+</div>
+
+@if (confirmDialogOpen()) {
+  <div class="overlay" (click)="confirmDialogOpen.set(false)">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2 class="modal-titulo">Confirmar Canje de Puntos</h2>
+      <p class="modal-cuerpo">
+        ¿Está seguro de canjear {{ cliente()!.puntos.toLocaleString() }} puntos por
+        ₡{{ montoEstimado().toLocaleString() }}? Esta acción no se puede deshacer.
+      </p>
+      <div class="modal-pie">
+        <button (click)="confirmDialogOpen.set(false)" class="btn-secundario">Cancelar</button>
+        <button (click)="canjearPuntos()" class="btn-primario">Confirmar Canje</button>
+      </div>
+    </div>
+  </div>
+}

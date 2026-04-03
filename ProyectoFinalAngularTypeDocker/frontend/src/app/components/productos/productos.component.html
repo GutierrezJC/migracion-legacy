@@ -1,0 +1,144 @@
+<div class="pagina">
+  <div class="cabecera-pagina">
+    <h1 class="titulo-pagina">Catálogo de Productos</h1>
+    <p class="subtitulo-pagina">Gestione el inventario de línea blanca, colchonería y artículos deportivos</p>
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta-encabezado">
+      <div>
+        <h2 class="tarjeta-titulo">Inventario de Productos</h2>
+        <p class="tarjeta-subtitulo">Total de {{ productos().length }} productos registrados</p>
+      </div>
+      <div class="barra-herramientas">
+        <div class="campo-busqueda">
+          <span class="material-icons icono-busqueda">search</span>
+          <input
+            [ngModel]="terminoBusqueda()"
+            (ngModelChange)="terminoBusqueda.set($event)"
+            placeholder="Buscar productos..."
+            class="input-busqueda"
+          />
+        </div>
+        <select
+          [ngModel]="filtroCategoria()"
+          (ngModelChange)="filtroCategoria.set($event)"
+          class="selector"
+        >
+          <option value="all">Todas las categorías</option>
+          @for (cat of categorias; track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+        <button (click)="abrirDialogo()" class="btn-primario">
+          <span class="material-icons">add</span>
+          Nuevo Producto
+        </button>
+      </div>
+    </div>
+
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Categoría</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Proveedor</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (producto of productosFiltrados(); track producto.id) {
+            <tr>
+              <td class="celda-codigo">{{ producto.codigo }}</td>
+              <td>
+                <p class="nombre-producto">{{ producto.nombre }}</p>
+                @if (producto.descripcion) {
+                  <p class="descripcion-producto">{{ producto.descripcion }}</p>
+                }
+              </td>
+              <td>
+                <span class="etiqueta"
+                  [class.etiqueta--azul]="producto.categoria === 'Línea blanca'"
+                  [class.etiqueta--morado]="producto.categoria === 'Colchonería'"
+                  [class.etiqueta--verde]="producto.categoria === 'Artículos deportivos'">
+                  {{ producto.categoria }}
+                </span>
+              </td>
+              <td class="celda-precio">₡{{ producto.precio.toLocaleString() }}</td>
+              <td>
+                <span class="etiqueta"
+                  [class.etiqueta--rojo]="producto.stock < 5"
+                  [class.etiqueta--gris]="producto.stock >= 5">
+                  {{ producto.stock }} unidades
+                </span>
+              </td>
+              <td class="celda-secundaria">{{ obtenerNombreProveedor(producto.proveedor_id) }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="sin-resultados">No se encontraron productos</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+@if (dialogoAbierto()) {
+  <div class="overlay" (click)="cerrarDialogo()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2 class="modal-titulo">Registrar Nuevo Producto</h2>
+      <p class="modal-subtitulo">Complete la información del producto</p>
+
+      <div class="formulario-grilla">
+        <div class="campo">
+          <label class="etiqueta-campo">Código *</label>
+          <input [(ngModel)]="datosFormulario.codigo" placeholder="REF-001" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Nombre *</label>
+          <input [(ngModel)]="datosFormulario.nombre" class="control" />
+        </div>
+        <div class="campo campo--ancho-completo">
+          <label class="etiqueta-campo">Descripción</label>
+          <input [(ngModel)]="datosFormulario.descripcion" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Categoría *</label>
+          <select [(ngModel)]="datosFormulario.categoria" class="control">
+            <option value="">Seleccione...</option>
+            @for (cat of categorias; track cat) {
+              <option [value]="cat">{{ cat }}</option>
+            }
+          </select>
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Proveedor *</label>
+          <select [(ngModel)]="datosFormulario.proveedor_id" class="control">
+            <option value="">Seleccione...</option>
+            @for (prov of proveedores(); track prov.id) {
+              <option [value]="prov.id">{{ prov.nombre }}</option>
+            }
+          </select>
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Precio (₡) *</label>
+          <input [(ngModel)]="datosFormulario.precio" type="number" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Stock Inicial *</label>
+          <input [(ngModel)]="datosFormulario.stock" type="number" class="control" />
+        </div>
+      </div>
+
+      <div class="modal-pie">
+        <button (click)="cerrarDialogo()" class="btn-secundario">Cancelar</button>
+        <button (click)="guardarProducto()" class="btn-primario">Guardar Producto</button>
+      </div>
+    </div>
+  </div>
+}

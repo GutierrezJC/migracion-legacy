@@ -1,0 +1,58 @@
+<div class="flex h-screen bg-gray-50">
+  <!-- Sidebar -->
+  <aside
+    class="bg-[#003366] text-white flex flex-col transition-all duration-300"
+    [class.w-64]="sidebarOpen()"
+    [class.w-20]="!sidebarOpen()"
+  >
+    <!-- Header -->
+    <div class="p-6 border-b border-[#004d99]">
+      <div class="flex items-center justify-between">
+        @if (sidebarOpen()) {
+          <div>
+            <h1 class="text-lg font-semibold">Inversiones del Caribe SA</h1>
+            <p class="text-sm text-gray-300">Sistema ERP</p>
+          </div>
+        }
+        <button
+          (click)="toggleSidebar()"
+          class="p-2 rounded-lg hover:bg-[#004d99] transition-colors"
+        >
+          <span class="material-icons text-xl">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+      @for (item of navigation; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="bg-[#10B981] text-white"
+          [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
+          class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-gray-200 hover:bg-[#004d99]"
+        >
+          <span class="material-icons text-xl flex-shrink-0">{{ item.icon }}</span>
+          @if (sidebarOpen()) {
+            <span>{{ item.name }}</span>
+          }
+        </a>
+      }
+    </nav>
+
+    <!-- Footer -->
+    <div class="p-4 border-t border-[#004d99]">
+      @if (sidebarOpen()) {
+        <div class="text-sm text-gray-300">
+          <p>Limón, Costa Rica</p>
+          <p class="text-xs mt-1">v1.0.0</p>
+        </div>
+      }
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 overflow-y-auto">
+    <router-outlet />
+  </main>
+</div>

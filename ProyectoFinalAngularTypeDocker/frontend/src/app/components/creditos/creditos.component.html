@@ -1,0 +1,143 @@
+<div class="pagina">
+  <div class="cabecera-pagina">
+    <h1 class="titulo-pagina">Gestión de Créditos y Cartera</h1>
+    <p class="subtitulo-pagina">Administre los créditos activos, abonos e intereses moratorios</p>
+  </div>
+
+  @if (creditosMorosos().length > 0) {
+    <div class="panel-mora">
+      <div class="panel-mora-encabezado">
+        <span class="material-icons icono-mora">warning</span>
+        <div>
+          <h3 class="panel-mora-titulo">Alertas de Cobro - Créditos en Mora</h3>
+          <p class="panel-mora-subtitulo">{{ creditosMorosos().length }} crédito(s) con más de 2 meses sin abonos</p>
+        </div>
+      </div>
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Saldo Pendiente</th>
+              <th>Último Abono</th>
+              <th>Intereses Generados</th>
+              <th class="col-acciones">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (credito of creditosMorosos(); track credito.id) {
+              <tr>
+                <td class="celda-nombre">{{ obtenerNombreCliente(credito.cliente_id) }}</td>
+                <td class="celda-alerta">₡{{ credito.saldo_pendiente.toLocaleString() }}</td>
+                <td class="celda-secundaria">{{ formatDate(credito.fecha_ultimo_abono) }}</td>
+                <td class="celda-intereses">₡{{ calcularInteresesCredito(credito.id).toLocaleString() }}</td>
+                <td class="celda-acciones">
+                  <button (click)="aplicarIntereses(credito.id)" class="btn-mora">
+                    <span class="material-icons">attach_money</span>
+                    Aplicar Intereses
+                  </button>
+                  <a [routerLink]="['/creditos', credito.id]" class="btn-accion">
+                    <span class="material-icons">visibility</span>
+                    Ver
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <div class="grilla-kpis">
+    <div class="kpi">
+      <div class="kpi-encabezado">
+        <span class="kpi-etiqueta">Créditos Activos</span>
+        <span class="material-icons kpi-icono">credit_card</span>
+      </div>
+      <div class="kpi-valor">{{ creditosActivos().length }}</div>
+      <p class="kpi-nota">En proceso de pago</p>
+    </div>
+    <div class="kpi">
+      <div class="kpi-encabezado">
+        <span class="kpi-etiqueta">Total por Cobrar</span>
+        <span class="material-icons kpi-icono">attach_money</span>
+      </div>
+      <div class="kpi-valor kpi-valor--primario">₡{{ totalPorCobrarK() }}K</div>
+      <p class="kpi-nota">₡{{ totalPorCobrar().toLocaleString() }}</p>
+    </div>
+    <div class="kpi">
+      <div class="kpi-encabezado">
+        <span class="kpi-etiqueta">Créditos en Mora</span>
+        <span class="material-icons kpi-icono kpi-icono--alerta">warning</span>
+      </div>
+      <div class="kpi-valor kpi-valor--alerta">{{ creditosMorosos().length }}</div>
+      <p class="kpi-nota">Requieren atención</p>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta-encabezado">
+      <h2 class="tarjeta-titulo">Cuentas por Cobrar</h2>
+      <p class="tarjeta-subtitulo">Todos los créditos registrados en el sistema</p>
+    </div>
+
+    <div class="tabs">
+      <button (click)="pestanaActiva.set('activos')" class="tab"
+        [class.tab--activo]="pestanaActiva() === 'activos'">
+        Activos ({{ creditosActivos().length }})
+      </button>
+      <button (click)="pestanaActiva.set('cancelados')" class="tab"
+        [class.tab--activo]="pestanaActiva() === 'cancelados'">
+        Cancelados ({{ creditosCancelados().length }})
+      </button>
+      <button (click)="pestanaActiva.set('todos')" class="tab"
+        [class.tab--activo]="pestanaActiva() === 'todos'">
+        Todos ({{ creditos().length }})
+      </button>
+    </div>
+
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Monto Total</th>
+            <th>Saldo Pendiente</th>
+            <th>Cuota Mensual</th>
+            <th>Estado</th>
+            <th class="col-acciones">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (credito of obtenerCreditosMostrados(); track credito.id) {
+            <tr>
+              <td class="celda-nombre">{{ obtenerNombreCliente(credito.cliente_id) }}</td>
+              <td class="celda-secundaria">₡{{ credito.monto_total.toLocaleString() }}</td>
+              <td class="celda-precio">₡{{ credito.saldo_pendiente.toLocaleString() }}</td>
+              <td class="celda-secundaria">₡{{ credito.cuota_mensual.toLocaleString() }}</td>
+              <td>
+                <span class="etiqueta"
+                  [class.etiqueta--rojo]="credito.estado === 'moroso'"
+                  [class.etiqueta--verde]="credito.estado === 'cancelado'"
+                  [class.etiqueta--azul]="credito.estado === 'activo'">
+                  {{ credito.estado }}
+                </span>
+              </td>
+              <td class="celda-acciones">
+                <a [routerLink]="['/creditos', credito.id]" class="btn-accion">
+                  <span class="material-icons">visibility</span>
+                  Ver Detalle
+                </a>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="sin-resultados">No hay créditos en esta categoría</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

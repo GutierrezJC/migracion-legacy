@@ -1,0 +1,67 @@
+networks:
+  dto-red:
+    ipam:
+      driver: default
+      config:
+        - subnet: "192.168.0.0/24"
+          
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: base_datos_inverciones_caribe
+    environment:
+      MYSQL_DATABASE: inversiones_caribe
+      #-  Le pasarmos y le decirmos donde tiene que leer la contraseña Docker siempre lo monta en /run/secrets/nombre_del_secret. Es fijo, no lo configurás vos.
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
+      # con ese doker sabe que tiene un acceso al secret llamado db_password y la monta al contenedor
+    secrets:
+      - db_password
+      # con puerto de mi pc y el segundo el del contenedor, el puerto del contenedor es el que tiene mysql por defecto
+    ports:
+      - 3307:3306
+    volumes:
+      - ./db_data:/var/lib/mysql
+      - ./db:/docker-entrypoint-initdb.d
+    networks:
+      dto-red:
+        ipv4_address: "192.168.0.10"
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:5.2
+    container_name: phpmyadmininvercionescaribe
+    depends_on:
+      - db
+    ports:
+      - 8080:80
+    environment:
+      - PMA_HOST=192.168.0.10
+      - PMA_PORT=3306
+    networks:
+      dto-red:
+        ipv4_address: "192.168.0.11"
+
+  
+  backend:
+    container_name: backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    volumes:
+      - ./backend/src:/app/src
+    env_file:
+      - ./backend/.env
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    ports:
+      - 8000:8000
+    depends_on:
+      - db
+    networks:
+      dto-red:
+        ipv4_address: "192.168.0.12"
+
+secrets:
+  db_password:
+    file: ./db_password.txt
+
+volumes:
+  db_data:

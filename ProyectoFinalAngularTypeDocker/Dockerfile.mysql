@@ -1,0 +1,15 @@
+FROM mysql:8.0
+
+# Configurar variables para esta imagen osea nombre de la bd y nombre del usuario son variables que lee cuando el contenedor arranca ENV en el Dockerfile → queda grabado en la imagen, siempre está ahí
+#CREO LAS VARIABLES EN LA IMAGEN En el Dockerfile solo definís el nombre del usuario y la BD, sin contraseñas. Las contraseñas las pasás al correr el contenedor o en el compose si fuera el caso 
+ENV MYSQL_DATABASE=inversionescaribe
+ENV MYSQL_USER=admin
+
+# Copiar scripts desde mi local a la imagen y  de inicialización 
+COPY ./db/ /docker-entrypoint-initdb.d/
+
+# Exponer puerto
+EXPOSE 3306
+
+# Comando por defecto
+CMD ["mysqld"]

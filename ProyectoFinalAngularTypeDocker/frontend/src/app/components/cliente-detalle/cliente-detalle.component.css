@@ -1,0 +1,404 @@
+/* ── Página ─────────────────────────────────────────── */
+.pagina { padding: 2rem; }
+
+.cabecera-pagina { margin-bottom: 1.5rem; }
+
+.enlace-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #6b7280;
+  font-size: 0.875rem;
+  text-decoration: none;
+  margin-bottom: 1rem;
+}
+
+.enlace-volver:hover { color: #374151; }
+
+.titulo-pagina {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.25rem;
+}
+
+.subtitulo-pagina { color: #6b7280; }
+
+/* ── Layout principal ────────────────────────────────── */
+.contenido-principal {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .contenido-principal { grid-template-columns: 1fr 1fr 1fr; }
+  .columna-principal { grid-column: span 2; }
+}
+
+.columna-principal {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.columna-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ── Tarjeta ─────────────────────────────────────────── */
+.tarjeta {
+  background: #fff;
+  border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  padding: 1.5rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.tarjeta-titulo {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 1rem;
+}
+
+.tarjeta-subtitulo {
+  font-size: 0.875rem;
+  color: #9ca3af;
+  margin-top: -0.75rem;
+  margin-bottom: 1rem;
+}
+
+/* ── Grilla de datos ─────────────────────────────────── */
+.grilla-datos {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  font-size: 0.875rem;
+}
+
+@media (min-width: 768px) {
+  .grilla-datos { grid-template-columns: 1fr 1fr; }
+  .grilla-datos--2col { grid-template-columns: 1fr 1fr; }
+}
+
+.dato-etiqueta { color: #9ca3af; margin-bottom: 0.125rem; }
+
+.dato-valor { font-weight: 500; color: #1f2937; }
+
+.dato--ancho-completo { grid-column: 1 / -1; }
+
+/* ── Estadísticas ────────────────────────────────────── */
+.grilla-estadisticas {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 768px) {
+  .grilla-estadisticas { grid-template-columns: repeat(3, 1fr); }
+}
+
+.estadistica {
+  background: #f9fafb;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.estadistica-encabezado {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.estadistica-etiqueta {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+.estadistica-valor {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.estadistica-valor--alerta { color: #ef4444; }
+.estadistica-valor--ok { color: #10b981; }
+
+/* ── Panel crédito activo ────────────────────────────── */
+.panel-credito {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 0.5rem;
+}
+
+.panel-credito-titulo {
+  font-weight: 600;
+  color: #003366;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+}
+
+/* ── Tabla ───────────────────────────────────────────── */
+.tabla {
+  width: 100%;
+  font-size: 0.875rem;
+  border-collapse: collapse;
+}
+
+.tabla thead {
+  background: #f9fafb;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.tabla th {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.tabla tbody tr { border-bottom: 1px solid #f9fafb; }
+
+.tabla td { padding: 0.75rem 1rem; }
+
+.celda-secundaria { color: #4b5563; }
+
+.sin-datos {
+  text-align: center;
+  color: #9ca3af;
+  padding: 2rem;
+}
+
+/* ── Etiquetas ───────────────────────────────────────── */
+.etiqueta {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.etiqueta--azul   { background: #dbeafe; color: #1e40af; }
+.etiqueta--rojo   { background: #fee2e2; color: #991b1b; }
+.etiqueta--gris   { background: #f3f4f6; color: #374151; }
+
+/* ── Puntos ganados ──────────────────────────────────── */
+.puntos-ganados {
+  font-weight: 600;
+  color: #10b981;
+}
+
+/* ── Widget de puntos ────────────────────────────────── */
+.widget-puntos {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.widget-puntos-encabezado {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.widget-puntos-total { text-align: center; margin-bottom: 1.5rem; }
+
+.widget-puntos-numero {
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.widget-puntos-leyenda {
+  font-size: 0.875rem;
+  opacity: 0.9;
+}
+
+.widget-puntos-valor {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.widget-puntos-valor-etiqueta {
+  font-size: 0.875rem;
+  opacity: 0.9;
+  margin-bottom: 0.25rem;
+}
+
+.widget-puntos-valor-monto {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.widget-puntos-valor-nota {
+  font-size: 0.75rem;
+  opacity: 0.75;
+  margin-top: 0.25rem;
+}
+
+.widget-puntos-insuficientes { text-align: center; }
+
+.widget-puntos-insuficientes p {
+  font-size: 0.875rem;
+  opacity: 0.9;
+  margin-bottom: 0.25rem;
+}
+
+.widget-puntos-faltante {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+/* ── Lista de canjes ─────────────────────────────────── */
+.lista-canjes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.item-canje {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: #f9fafb;
+  border-radius: 0.5rem;
+}
+
+.item-canje-detalle { flex: 1; }
+
+.item-canje-monto {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #111827;
+}
+
+.item-canje-puntos,
+.item-canje-fecha {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+/* ── Iconos de color ─────────────────────────────────── */
+.icono-primario { color: #003366; font-size: 1rem; }
+.icono-acento   { color: #10b981; font-size: 1.125rem; }
+
+/* ── Cargando ────────────────────────────────────────── */
+.cargando {
+  padding: 2rem;
+  color: #9ca3af;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ── Overlay / Modal ─────────────────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal {
+  position: relative;
+  background: #fff;
+  border-radius: 0.75rem;
+  box-shadow: 0 20px 25px rgba(0, 0, 0, 0.15);
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 1rem;
+}
+
+.modal-titulo {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 0.5rem;
+}
+
+.modal-cuerpo {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-bottom: 1.5rem;
+}
+
+.modal-pie {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* ── Botones ─────────────────────────────────────────── */
+.btn-primario {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: #10b981;
+  color: #fff;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-primario:hover { background: #059669; }
+
+.btn-secundario {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border: 1px solid #d1d5db;
+  color: #374151;
+  background: none;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  transition: background 0.15s;
+  margin-top: 0.75rem;
+}
+
+.btn-secundario:hover { background: #f9fafb; }
+
+.btn-canje {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: #fff;
+  color: #10b981;
+  border: none;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-canje:hover { background: #f0fdf4; }

@@ -1,0 +1,85 @@
+<div class="pagina">
+  <div class="cabecera-pagina">
+    <h1 class="titulo-pagina">Gestión de Proveedores</h1>
+    <p class="subtitulo-pagina">Administre los proveedores de productos</p>
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta-encabezado">
+      <div>
+        <h2 class="tarjeta-titulo">Lista de Proveedores</h2>
+        <p class="tarjeta-subtitulo">{{ proveedores().length }} proveedor(es) registrado(s)</p>
+      </div>
+      <button (click)="abrirDialogo()" class="btn-primario">
+        <span class="material-icons">add</span>
+        Nuevo Proveedor
+      </button>
+    </div>
+
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Cédula Jurídica</th>
+            <th>Nombre</th>
+            <th>Teléfono</th>
+            <th>Email</th>
+            <th>Dirección</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (prov of proveedores(); track prov.id) {
+            <tr>
+              <td class="celda-secundaria">{{ prov.cedula }}</td>
+              <td class="celda-nombre">{{ prov.nombre }}</td>
+              <td class="celda-secundaria">{{ prov.telefono }}</td>
+              <td class="celda-secundaria">{{ prov.email }}</td>
+              <td class="celda-pequena">{{ prov.direccion }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="sin-resultados">No hay proveedores registrados</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+@if (dialogoAbierto()) {
+  <div class="overlay" (click)="cerrarDialogo()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2 class="modal-titulo">Registrar Nuevo Proveedor</h2>
+      <p class="modal-subtitulo">Complete la información del proveedor</p>
+
+      <div class="formulario-grilla">
+        <div class="campo">
+          <label class="etiqueta-campo">Cédula Jurídica *</label>
+          <input [(ngModel)]="datosFormulario.cedula" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Nombre *</label>
+          <input [(ngModel)]="datosFormulario.nombre" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Teléfono</label>
+          <input [(ngModel)]="datosFormulario.telefono" class="control" />
+        </div>
+        <div class="campo">
+          <label class="etiqueta-campo">Email</label>
+          <input [(ngModel)]="datosFormulario.email" type="email" class="control" />
+        </div>
+        <div class="campo campo--ancho-completo">
+          <label class="etiqueta-campo">Dirección</label>
+          <input [(ngModel)]="datosFormulario.direccion" class="control" />
+        </div>
+      </div>
+
+      <div class="modal-pie">
+        <button (click)="cerrarDialogo()" class="btn-secundario">Cancelar</button>
+        <button (click)="guardarProveedor()" class="btn-primario">Guardar</button>
+      </div>
+    </div>
+  </div>
+}
